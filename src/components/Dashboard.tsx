@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   createColumnHelper,
   type OnChangeFn,
@@ -9,9 +9,11 @@ import {
 import {
   fetchShipments,
   fetchDashboardStats,
+  updateShipmentStatus,
   type Shipment,
 } from '../api/mockData';
 import { DataTable, type DataTableFeatures } from './DataTable';
+import { KanbanBoard } from './KanbanBoard';
 import {
   Package,
   Truck,
@@ -20,6 +22,8 @@ import {
   Download,
   ChevronDown,
   Filter,
+  TableProperties,
+  Kanban,
 } from 'lucide-react';
 
 const columnHelper = createColumnHelper<DataTableFeatures, Shipment>();
@@ -39,8 +43,27 @@ export function Dashboard() {
     | '';
   const sortOrder = (searchParams.get('sortOrder') || 'asc') as 'asc' | 'desc';
   const pageSize = Number(searchParams.get('pageSize')) || 100;
+  const viewMode = (searchParams.get('view') || 'table') as 'table' | 'kanban';
 
   const [searchInput, setSearchInput] = useState(searchQuery);
+  const queryClient = useQueryClient();
+
+  const statusMutation = useMutation({
+    mutationFn: ({
+      shipmentId,
+      newStatus,
+    }: {
+      shipmentId: string;
+      newStatus: Shipment['status'];
+    }) => updateShipmentStatus(shipmentId, newStatus),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboardStats'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboardAnalytics'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['shipmentDetails'] });
+    },
+  });
 
   const sorting = useMemo<SortingState>(
     () =>
@@ -218,58 +241,58 @@ export function Dashboard() {
   };
 
   return (
-    <div className="flex px-4 md:px-8 max-w-[1600px] mx-auto gap-8">
-      {/* Sidebar Layout */}
-      <aside className="hidden md:flex flex-col gap-6 w-24 pt-4">
-        <div className="flex flex-col items-center gap-4">
-          <div
-            onClick={() => setSearchParams(new URLSearchParams())}
-            className="w-16 h-20 bg-indigo-500 rounded-3xl flex flex-col items-center justify-center text-white shadow-lg shadow-indigo-500/40 cursor-pointer transition-transform hover:-translate-y-1 active:scale-95"
-          >
-            <Package size={20} className="mb-1" />
-            <span className="text-[10px] font-bold tracking-wider">BASE</span>
-          </div>
-          <div
-            onClick={() => updateParams({ status: 'Em Trânsito', page: '1' })}
-            className={`w-16 h-20 rounded-3xl flex flex-col items-center justify-center cursor-pointer transition-transform hover:-translate-y-1 active:scale-95 shadow-[0_8px_30px_rgb(0,0,0,0.04)] ${
-              statusFilter === 'Em Trânsito'
-                ? 'bg-indigo-50 text-indigo-500 border border-indigo-100'
-                : 'bg-white text-slate-400 hover:text-indigo-500'
-            }`}
-          >
-            <Truck size={20} className="mb-1" />
-            <span className="text-[10px] font-bold tracking-wider">
-              TRÂNSITO
-            </span>
-          </div>
-          <div
-            onClick={() => document.getElementById('search-input')?.focus()}
-            className="w-16 h-20 bg-white rounded-3xl flex flex-col items-center justify-center text-slate-400 shadow-[0_8px_30px_rgb(0,0,0,0.04)] cursor-pointer transition-transform hover:-translate-y-1 active:scale-95 hover:text-indigo-500"
-          >
-            <Search size={20} className="mb-1" />
-            <span className="text-[10px] font-bold tracking-wider">BUSCA</span>
-          </div>
-        </div>
-      </aside>
-
-      {/* Main Content */}
-      <div className="flex-1 space-y-8">
+    <div className="space-y-8">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div className="bg-white px-6 py-2.5 rounded-full shadow-[0_4px_20px_rgb(0,0,0,0.03)] flex items-center gap-2">
-            <span className="text-sm font-bold text-slate-700 tracking-wide">
-              PAINEL
-            </span>
-            <div className="w-4 h-4 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-500">
-              <span className="text-[10px]">👁</span>
+          <div>
+            <div className="bg-white px-4 py-1.5 rounded-full shadow-[0_4px_20px_rgb(0,0,0,0.03)] inline-flex items-center gap-2 mb-2">
+              <span className="text-xs font-black text-slate-600 tracking-wider uppercase">
+                Módulo Operacional de Remessas
+              </span>
+              <div className="w-4 h-4 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-500">
+                <span className="text-[10px]">👁</span>
+              </div>
             </div>
+            <h1 className="text-2xl md:text-3xl font-black text-slate-800 tracking-tight">
+              Gestão & Listagem de Remessas
+            </h1>
           </div>
-          <button
-            onClick={handleExport}
-            className="flex items-center gap-2 px-6 py-2.5 bg-indigo-50 text-indigo-600 rounded-full hover:bg-indigo-100 transition-colors shadow-sm font-semibold text-sm cursor-pointer"
-          >
-            <Download size={16} />
-            Exportar CSV
-          </button>
+          <div className="flex items-center gap-3">
+            {/* Table vs Kanban View Mode Switcher */}
+            <div className="bg-white p-1 rounded-full shadow-[0_4px_20px_rgb(0,0,0,0.03)] flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => updateParams({ view: 'table' })}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  viewMode === 'table'
+                    ? 'bg-indigo-500 text-white shadow-sm'
+                    : 'text-slate-500 hover:text-indigo-600'
+                }`}
+              >
+                <TableProperties size={15} />
+                <span>Tabela</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => updateParams({ view: 'kanban', status: 'Todos' })}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  viewMode === 'kanban'
+                    ? 'bg-indigo-500 text-white shadow-sm'
+                    : 'text-slate-500 hover:text-indigo-600'
+                }`}
+              >
+                <Kanban size={15} />
+                <span>Kanban</span>
+              </button>
+            </div>
+
+            <button
+              onClick={handleExport}
+              className="flex items-center gap-2 px-6 py-2.5 bg-indigo-50 text-indigo-600 rounded-full hover:bg-indigo-100 transition-colors shadow-sm font-semibold text-sm cursor-pointer"
+            >
+              <Download size={16} />
+              Exportar CSV
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -375,29 +398,43 @@ export function Dashboard() {
             </div>
           </div>
 
-          <div className="h-[600px] bg-white rounded-[32px] shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-2">
-            <DataTable<Shipment>
-              data={data?.data || []}
-              columns={columns}
-              gridColsClass={SHIPMENT_GRID_COLS}
-              getRowId={(row) => row.id}
-              onRowClick={(shipment) => navigate(`/rastreio/${shipment.id}`)}
-              sorting={sorting}
-              onSortingChange={handleSortingChange}
-              manualSorting
-              totalCount={data?.totalCount || 0}
-              totalPages={data?.totalPages || 0}
-              currentPage={page}
-              pageSize={pageSize}
-              isLoading={isLoading || isFetching}
-              onPageChange={(p) => updateParams({ page: p.toString() })}
-              onPageSizeChange={(size) =>
-                updateParams({ pageSize: size.toString(), page: '1' })
+          {viewMode === 'kanban' ? (
+            <KanbanBoard
+              shipments={data?.data || []}
+              isLoading={isLoading}
+              updatingId={
+                statusMutation.isPending
+                  ? statusMutation.variables?.shipmentId
+                  : null
+              }
+              onStatusChange={(shipmentId, newStatus) =>
+                statusMutation.mutate({ shipmentId, newStatus })
               }
             />
-          </div>
+          ) : (
+            <div className="h-[600px] bg-white rounded-[32px] shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-2">
+              <DataTable<Shipment>
+                data={data?.data || []}
+                columns={columns}
+                gridColsClass={SHIPMENT_GRID_COLS}
+                getRowId={(row) => row.id}
+                onRowClick={(shipment) => navigate(`/rastreio/${shipment.id}`)}
+                sorting={sorting}
+                onSortingChange={handleSortingChange}
+                manualSorting
+                totalCount={data?.totalCount || 0}
+                totalPages={data?.totalPages || 0}
+                currentPage={page}
+                pageSize={pageSize}
+                isLoading={isLoading || isFetching}
+                onPageChange={(p) => updateParams({ page: p.toString() })}
+                onPageSizeChange={(size) =>
+                  updateParams({ pageSize: size.toString(), page: '1' })
+                }
+              />
+            </div>
+          )}
         </div>
-      </div>
     </div>
   );
 }

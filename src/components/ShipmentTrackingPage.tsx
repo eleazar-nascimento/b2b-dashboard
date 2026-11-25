@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   fetchShipmentById,
+  fetchNotifications,
+  updateShipmentStatus,
   initialNotifications,
+  type Shipment,
   type ShipmentDetails,
 } from '../api/mockData';
 import {
@@ -30,10 +33,31 @@ import {
 export function ShipmentTrackingPage() {
   const { shipmentId = 'SHP-10080' } = useParams<{ shipmentId: string }>();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const { data: shipment, isLoading } = useQuery({
     queryKey: ['shipmentDetails', shipmentId],
     queryFn: () => fetchShipmentById(shipmentId),
+  });
+
+  const { data: notifications = initialNotifications } = useQuery({
+    queryKey: ['notifications'],
+    queryFn: fetchNotifications,
+  });
+
+  const statusMutation = useMutation({
+    mutationFn: (newStatus: Shipment['status']) =>
+      updateShipmentStatus(shipmentId, newStatus),
+    onSuccess: () => {
+      setSimulatedStepOverride(null);
+      queryClient.invalidateQueries({
+        queryKey: ['shipmentDetails', shipmentId],
+      });
+      queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboardStats'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboardAnalytics'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
   });
 
   const [channels, setChannels] = useState({
@@ -265,7 +289,7 @@ export function ShipmentTrackingPage() {
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
               Rastreios das Notificações:
             </span>
-            {initialNotifications.map((notif) => {
+            {notifications.slice(0, 5).map((notif) => {
               const isCurrent = notif.shipmentId === shipment.id;
               return (
                 <Link
@@ -291,22 +315,26 @@ export function ShipmentTrackingPage() {
           </div>
         </div>
 
-        {/* Interactive Stage Simulator (like the FigMake prototype) */}
-        <div className="flex items-center gap-2 self-start lg:self-auto">
+        {/* Interactive Stage Simulator & Real Status Commit */}
+        <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto">
           <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-            Simular Etapa:
+            Etapa / Status:
           </span>
           {(
             [
-              { id: 'processing', label: 'Confirmado' },
-              { id: 'shipped', label: 'Expedição' },
-              { id: 'in_transit', label: 'Em Trânsito' },
-              { id: 'delivered', label: 'Entregue' },
+              { id: 'processing', label: 'Pendente', status: 'Pendente' },
+              { id: 'shipped', label: 'Expedição', status: 'Em Trânsito' },
+              { id: 'in_transit', label: 'Em Trânsito', status: 'Em Trânsito' },
+              { id: 'delivered', label: 'Entregue', status: 'Entregue' },
             ] as const
           ).map((st) => (
             <button
               key={st.id}
-              onClick={() => setSimulatedStepOverride(st.id)}
+              onClick={() => {
+                setSimulatedStepOverride(st.id);
+                statusMutation.mutate(st.status);
+              }}
+              disabled={statusMutation.isPending}
               className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
                 activeStepId === st.id
                   ? 'bg-slate-800 text-white'
@@ -362,7 +390,7 @@ export function ShipmentTrackingPage() {
 
         <button
           onClick={() =>
-            navigate(`/dashboard?search=${encodeURIComponent(shipment.trackingNumber)}`)
+            navigate(`/remessas?search=${encodeURIComponent(shipment.trackingNumber)}`)
           }
           className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-slate-700 hover:text-indigo-600 rounded-full shadow-[0_4px_20px_rgb(0,0,0,0.03)] text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
         >
