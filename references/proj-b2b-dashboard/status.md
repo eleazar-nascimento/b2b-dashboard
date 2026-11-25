@@ -6,40 +6,44 @@ tags:
   - "status"
 sources:
   - "src/App.tsx"
+  - "src/components/Sidebar.tsx"
+  - "src/components/AnalyticsDashboard.tsx"
   - "src/components/Dashboard.tsx"
   - "src/components/DataTable.tsx"
+  - "src/components/ShipmentTrackingPage.tsx"
 verified_by_reviewer: true
-last_updated: "2026-10-17T09:56:00Z"
+last_updated: "2026-11-24T21:33:00Z"
 token_density:
-  line_count: 49
-  character_count: 2554
+  line_count: 53
+  character_count: 3563
 ---
 
 # Estado do Projeto — B2B Logistics Dashboard
 
 ## Estado Atual
-O projeto **B2B Logistics Dashboard (NEXUS Logística)** encontra-se funcional como uma Single Page Application (SPA) de alta performance construída em React 19, Vite 8 e Tailwind CSS v4. O sistema simula e gerencia uma base de **10.000 remessas logísticas** com filtragem, busca textual, ordenação dinâmica, paginação e virtualização de linhas no DOM.
+O projeto **B2B Logistics Dashboard (NEXUS Logística)** opera como uma aplicação modular em React 19, Vite 8, Tailwind CSS v4, TanStack Query v5, TanStack Table v9, TanStack Virtual v3 e Recharts v3. A interface está dividida em módulos independentes conectados por um menu de navegação lateral (`Sidebar.tsx`): **Dashboard Analítico (`/dashboard`)**, **Gestão de Remessas (`/remessas`)** e **Torre de Rastreamento (`/rastreio/:shipmentId`)**.
 
 ## Funcionalidades Implementadas e Verificadas
-- **KPIs Executivos (`Dashboard.tsx`)**:
-  - Card de *Total de Remessas* (`10.000`).
-  - Card de *Em Trânsito* com cálculo percentual de ativos em tempo real.
-  - Card de *Valor Total* formatado em moeda local (`BRL` via `Intl.NumberFormat`).
-- **Listagem de Alta Performance (`DataTable.tsx`)**:
-  - Virtualização de linhas com `@tanstack/react-virtual` (`estimateSize: 56px`, `overscan: 10`), mantendo o DOM leve mesmo exibindo páginas de até 500 itens.
-  - Skeleton loading states durante carregamento inicial ou transição.
-  - Ordenação server-side simulada por coluna (`id`, `trackingNumber`, `status`, `origin`, `destination`, `value`) nos sentidos `asc` e `desc`.
-- **Sincronização com URL (`useSearchParams`)**:
-  - Parâmetros `page`, `pageSize`, `status`, `search`, `sortField` e `sortOrder` refletidos diretamente na query string da rota `/dashboard`.
-  - Input de busca com *debounce* de `500ms` para evitar sobrecarga de requisições a cada tecla digitada.
-- **Exportação e Notificações**:
-  - Exportação direta da visão atual para arquivo `relatorio_logistica.csv`.
-  - Modal de notificações (`NotificationModal.tsx`) com suporte a atalho de teclado (`Escape`) e backdrop blur.
+- **Menu de Navegação Lateral (`Sidebar.tsx`)**:
+  - Navegação persistente entre `/dashboard` (Métricas & Gráficos), `/remessas` (Tabela Virtualizada), filtro rápido *Em Trânsito* (`/remessas?status=Em+Tr%C3%A2nsito`) e *Torre de Rastreio* (`/rastreio/SHP-10055`).
+  - Indicador de roadmap para o próximo modo de visualização **Kanban** de processos logísticos.
+- **Módulo de Dashboard Analítico (`AnalyticsDashboard.tsx`)**:
+  - 4 KPIs executivos: Total de Remessas (`10.000`), Em Trânsito Agora (`% da frota`), Entregas Concluídas (`taxa de entrega %`) e Valor Total Movimentado + Ticket Médio (`BRL`).
+  - **Gráfico de Área (`AreaChart`)**: Evolução temporal de remessas expedidas vs. entregas concluídas.
+  - **Gráfico Donut (`PieChart`)**: Distribuição por status operacional com drill-down interativo (clicar em um status navega para `/remessas?status=...`).
+  - **Gráfico de Barras (`BarChart`)**: Desempenho comparativo por Hub Logístico de Origem (SP, RJ, BH, Curitiba, Porto Alegre).
+  - **Feed de Monitoramento Prioritário**: Atalhos diretos para ocorrências ativas da Torre de Controle.
+- **Tabela Genérica e Desacoplada com TanStack Table v9 (`DataTable.tsx` & `Dashboard.tsx`)**:
+  - Componente genérico `DataTable<TData extends RowData>` sem acoplamento a entidades ou rotas fixas.
+  - Gerenciamento via `useTable` e `tableFeatures` (`rowSortingFeature`, `createSortedRowModel`, `sortFns`), suportando ordenação manual/server-side (`manualSorting`) ou automática client-side.
+  - Virtualização de linhas com `@tanstack/react-virtual` sobre `table.getRowModel().rows`.
+- **Torre de Rastreamento e Notificações (`ShipmentTrackingPage.tsx` & `NotificationModal.tsx`)**:
+  - Linha do tempo detalhada por remessa, simulador interativo de etapas, manifesto de carga e estado interativo de notificações lidas/não lidas.
 
 ## Próximos Passos e Evoluções Mapeadas
-1. **Gráficos Analíticos**: Conectar a função `fetchChartData` já existente em `src/api/mockData.ts` a componentes visuais do `recharts` no painel.
-2. **Ação de Marcar Notificações como Lidas**: Tornar interativo o estado das notificações no `NotificationModal.tsx`.
-3. **Testes Automatizados**: Adicionar suíte Vitest + React Testing Library para validar sincronia de URL e virtualização.
+1. **Modo Kanban no Módulo de Remessas (`/remessas`)**: Adicionar alternância *Tabela | Kanban* para visualizar e mover remessas pelas etapas do processo (`Pendente` → `Em Trânsito` → `Entregue` → `Cancelado`).
+2. **Backend Modular (Bun + Hono/Elysia + Drizzle ORM)**: Estruturar API como Monólito Modular com schemas isolados por domínio (`analytics`, `shipments`, `tracking`) antes de eventual extração para microsserviços.
+3. **Testes Automatizados**: Adicionar suíte Vitest + Testing Library para ordenação do `DataTable` e sincronia de URL.
 
 ## Relacionados
 - [[_project]]

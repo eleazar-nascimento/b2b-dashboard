@@ -3,19 +3,20 @@
   "projects": {
     "b2b-dashboard": {
       "project": "b2b-dashboard",
-      "context": "Dashboard B2B Analítico de Logística (NEXUS Logística) em React 19, TypeScript, Vite 8, Tailwind CSS v4, TanStack Query v5 e TanStack Virtual v3. Base de conhecimento RAG inicializada e documentada.",
+      "context": "Plataforma B2B Analítica e Operacional de Logística (NEXUS Logística) em React 19, TypeScript, Vite 8, Tailwind CSS v4, TanStack Query v5, TanStack Table v9, TanStack Virtual v3 e Recharts v3. Dividida em módulos com navegação lateral (Sidebar): Dashboard Analítico (/dashboard), Gestão de Remessas (/remessas) e Torre de Rastreio (/rastreio/:shipmentId).",
       "decisions": [
         "Configurado MCP @inovan.do/obsidian-rag-tools com perfil full em .agents/mcp_config.json",
-        "Estruturada documentação modular do projeto em references/proj-b2b-dashboard/ (_project, status, architecture-and-state, components-and-ui, data-layer-and-api)",
-        "Definido useSearchParams como Single Source of Truth para filtros, busca com debounce (500ms), ordenação e paginação"
+        "Refatorado DataTable.tsx para componente genérico e desacoplado (DataTable<TData>) com @tanstack/react-table v9 (useTable, rowSortingFeature, createSortedRowModel) e @tanstack/react-virtual",
+        "Criado menu de navegação lateral (Sidebar.tsx) e separado o Módulo de Dashboard Analítico (/dashboard com gráficos Recharts) do Módulo Operacional de Remessas (/remessas)",
+        "Recomendada arquitetura de Backend em Bun + Hono/Elysia + Drizzle ORM no padrão Monólito Modular (analytics, shipments, tracking) para máxima performance, transações ACID no futuro Kanban e tipagem end-to-end"
       ],
       "nextSteps": [
-        "Integrar fetchChartData (src/api/mockData.ts) com gráficos Recharts na visão principal do Dashboard",
-        "Implementar estado interativo de leitura/não-leitura no NotificationModal",
-        "Adicionar testes unitários e de integração para os fluxos de filtro e virtualização"
+        "Implementar visualização Kanban Mode no módulo /remessas compartilhando os filtros de URL com a DataTable",
+        "Estruturar backend modular com Bun + Drizzle ORM para persistência real das remessas, transições de status no Kanban e queries analíticas do Dashboard",
+        "Adicionar testes automatizados (Vitest + Testing Library) para DataTable e fluxos de navegação"
       ],
-      "sessionNotes": "Setup inicial do Obsidian RAG concluído e validado.",
-      "updatedAt": "2026-10-17T09:57:00.000Z"
+      "sessionNotes": "Adicionado TanStack Table v9 desacoplado, Sidebar de navegação lateral, módulo AnalyticsDashboard com gráficos Recharts e atualizado o Obsidian RAG.",
+      "updatedAt": "2026-11-24T21:34:00.000Z"
     }
   }
 }
