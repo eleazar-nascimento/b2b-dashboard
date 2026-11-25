@@ -60,7 +60,9 @@ export class AnalyticsService {
     return hubLabel.split(',')[0]?.trim() || hubLabel;
   }
 
-  private buildChronologicalTrend(dailyRows: DateWindowRow[]): MonthlyTrendDTO[] {
+  private buildChronologicalTrend(
+    dailyRows: DateWindowRow[]
+  ): MonthlyTrendDTO[] {
     if (dailyRows.length === 0) return [];
 
     const bucketSize = Math.max(

@@ -1,9 +1,9 @@
 import { desc, eq } from 'drizzle-orm';
 import type { AppDatabase } from '../../db';
 import {
-  notifications,
   type NewNotificationEntity,
   type NotificationEntity,
+  notifications,
 } from '../../db/schema';
 import type { INotificationsRepository } from './notifications.contract';
 

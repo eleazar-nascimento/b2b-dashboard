@@ -1,11 +1,11 @@
-import { Elysia } from 'elysia';
 import { cors } from '@elysiajs/cors';
+import { Elysia } from 'elysia';
 import { ensureSqliteSeeded } from './db/seed';
-import { errorHandlerPlugin } from './shared/errors/error-handler';
 import { analyticsModule } from './modules/analytics';
+import { notificationsModule } from './modules/notifications';
 import { shipmentsModule } from './modules/shipments';
 import { trackingModule } from './modules/tracking';
-import { notificationsModule } from './modules/notifications';
+import { errorHandlerPlugin } from './shared/errors/error-handler';
 
 await ensureSqliteSeeded();
 

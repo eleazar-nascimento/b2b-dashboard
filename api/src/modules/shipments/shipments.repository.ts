@@ -1,10 +1,10 @@
 import { and, asc, desc, eq, like, or, sql } from 'drizzle-orm';
 import type { AppDatabase } from '../../db';
 import {
-  shipments,
-  shipmentEvents,
-  notifications,
   type ShipmentEntity,
+  notifications,
+  shipmentEvents,
+  shipments,
 } from '../../db/schema';
 import type {
   IShipmentsRepository,
@@ -85,9 +85,7 @@ export class SqliteShipmentsRepository implements IShipmentsRepository {
       .select()
       .from(shipments)
       .where(whereClause)
-      .orderBy(
-        filter.sortOrder === 'desc' ? desc(sortColumn) : asc(sortColumn)
-      )
+      .orderBy(filter.sortOrder === 'desc' ? desc(sortColumn) : asc(sortColumn))
       .limit(filter.pageSize)
       .offset(offset);
 

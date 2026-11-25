@@ -72,7 +72,8 @@ export class ShipmentsService {
         shipmentId,
         stepId: metadata.defaultStepId,
         title: `Transição Kanban: ${existing.status} → ${nextStatus}`,
-        description: `Status operacional alterado pela Torre de Controle NEXUS.`,
+        description:
+          'Status operacional alterado pela Torre de Controle NEXUS.',
         location:
           nextStatus === 'Entregue'
             ? `Doca de Destino • ${existing.destination}`
@@ -100,7 +101,11 @@ export class ShipmentsService {
       );
     }
 
-    if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
+    if (
+      !Number.isInteger(pageSize) ||
+      pageSize < 1 ||
+      pageSize > MAX_PAGE_SIZE
+    ) {
       throw new InvalidPaginationError(
         `O parâmetro "pageSize" deve estar entre 1 e ${MAX_PAGE_SIZE}.`
       );

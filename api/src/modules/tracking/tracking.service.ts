@@ -14,8 +14,7 @@ export class TrackingService {
   constructor(private readonly repository: ITrackingRepository) {}
 
   async getShipmentDetails(identifier: string): Promise<ShipmentDetailsDTO> {
-    const shipment =
-      await this.repository.findByIdOrTrackingNumber(identifier);
+    const shipment = await this.repository.findByIdOrTrackingNumber(identifier);
 
     if (!shipment) {
       throw new EntityNotFoundError('Remessa', identifier);

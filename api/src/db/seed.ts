@@ -1,15 +1,15 @@
 import { sql } from 'drizzle-orm';
-import { db, type AppDatabase } from './index';
-import {
-  shipments,
-  notifications,
-  type NewShipmentEntity,
-  type NewNotificationEntity,
-} from './schema';
 import {
   SHIPMENT_STATUSES,
   type ShipmentStatus,
 } from '../shared/domain/shipment-status';
+import { type AppDatabase, db } from './index';
+import {
+  type NewNotificationEntity,
+  type NewShipmentEntity,
+  notifications,
+  shipments,
+} from './schema';
 
 const ORIGINS = [
   'São Paulo, SP',

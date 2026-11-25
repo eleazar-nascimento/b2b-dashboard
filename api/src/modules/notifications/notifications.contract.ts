@@ -1,4 +1,7 @@
-import type { NotificationEntity, NewNotificationEntity } from '../../db/schema';
+import type {
+  NewNotificationEntity,
+  NotificationEntity,
+} from '../../db/schema';
 
 /**
  * Interface Segregation & Dependency Inversion (ISP / DIP):

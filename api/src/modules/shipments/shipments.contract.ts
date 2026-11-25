@@ -1,4 +1,4 @@
-import type { ShipmentEntity, NewShipmentEventEntity } from '../../db/schema';
+import type { NewShipmentEventEntity, ShipmentEntity } from '../../db/schema';
 import type { ShipmentStatus } from '../../shared/domain/shipment-status';
 
 export type SortDirection = 'asc' | 'desc';

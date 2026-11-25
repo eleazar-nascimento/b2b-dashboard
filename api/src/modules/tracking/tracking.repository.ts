@@ -1,10 +1,10 @@
 import { asc, eq, or } from 'drizzle-orm';
 import type { AppDatabase } from '../../db';
 import {
-  shipments,
-  shipmentEvents,
   type ShipmentEntity,
   type ShipmentEventEntity,
+  shipmentEvents,
+  shipments,
 } from '../../db/schema';
 import type { ITrackingRepository } from './tracking.contract';
 
