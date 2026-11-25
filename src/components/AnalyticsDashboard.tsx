@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -15,12 +14,8 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts';
-import {
-  fetchDashboardStats,
-  fetchDashboardAnalytics,
-  fetchNotifications,
-  initialNotifications,
-} from '../api/mockData';
+import { useDashboardAnalyticsQueries } from '../hooks/useLogisticsQueries';
+import { formatCurrencyBRL } from '../domain/shipment.types';
 import {
   Package,
   Truck,
@@ -36,7 +31,6 @@ export function AnalyticsDashboard() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  // If navigated with table filter query params (e.g. ?search=...), forward to /remessas
   useEffect(() => {
     if (
       searchParams.has('search') ||
@@ -48,27 +42,15 @@ export function AnalyticsDashboard() {
     }
   }, [searchParams, navigate]);
 
-  const { data: stats, isLoading: statsLoading } = useQuery({
-    queryKey: ['dashboardStats'],
-    queryFn: fetchDashboardStats,
-  });
+  const {
+    stats,
+    statsLoading,
+    analytics,
+    analyticsLoading,
+    notifications,
+  } = useDashboardAnalyticsQueries();
 
-  const { data: analytics, isLoading: analyticsLoading } = useQuery({
-    queryKey: ['dashboardAnalytics'],
-    queryFn: fetchDashboardAnalytics,
-  });
-
-  const { data: notifications = initialNotifications } = useQuery({
-    queryKey: ['notifications'],
-    queryFn: fetchNotifications,
-  });
-
-  const formatBRL = (value: number) =>
-    new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-      maximumFractionDigits: 0,
-    }).format(value);
+  const formatBRL = (value: number) => formatCurrencyBRL(value, 0);
 
   return (
     <div className="space-y-8">

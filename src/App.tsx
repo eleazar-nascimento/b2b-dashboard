@@ -1,57 +1,26 @@
 import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
-import {
-  QueryClient,
-  QueryClientProvider,
-  useQuery,
-  useMutation,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Dashboard } from './components/Dashboard';
 import { AnalyticsDashboard } from './components/AnalyticsDashboard';
 import { Sidebar } from './components/Sidebar';
 import { NotificationModal } from './components/NotificationModal';
 import { ShipmentTrackingPage } from './components/ShipmentTrackingPage';
-import {
-  fetchNotifications,
-  markNotificationAsRead,
-  markAllNotificationsAsRead,
-  initialNotifications,
-} from './api/mockData';
+import { useNotificationsQuery } from './hooks/useLogisticsQueries';
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       refetchOnWindowFocus: false,
-      staleTime: 60 * 1000, // 1 minute
+      staleTime: 60 * 1000,
     },
   },
 });
 
 function AppShell() {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const qc = useQueryClient();
-
-  const { data: notifications = initialNotifications } = useQuery({
-    queryKey: ['notifications'],
-    queryFn: fetchNotifications,
-  });
-
-  const markReadMutation = useMutation({
-    mutationFn: (id: number) => markNotificationAsRead(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['notifications'] });
-    },
-  });
-
-  const markAllReadMutation = useMutation({
-    mutationFn: () => markAllNotificationsAsRead(),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['notifications'] });
-    },
-  });
-
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  const { notifications, unreadCount, markAsRead, markAllAsRead } =
+    useNotificationsQuery();
 
   return (
     <BrowserRouter>
@@ -122,8 +91,8 @@ function AppShell() {
           isOpen={isNotificationsOpen}
           onClose={() => setIsNotificationsOpen(false)}
           notifications={notifications}
-          onMarkRead={(id) => markReadMutation.mutate(id)}
-          onMarkAllRead={() => markAllReadMutation.mutate()}
+          onMarkRead={markAsRead}
+          onMarkAllRead={markAllAsRead}
         />
       </div>
     </BrowserRouter>

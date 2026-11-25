@@ -1,17 +1,21 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   createColumnHelper,
   type OnChangeFn,
   type SortingState,
 } from '@tanstack/react-table';
 import {
-  fetchShipments,
-  fetchDashboardStats,
-  updateShipmentStatus,
+  SHIPMENT_STATUS_BADGE_STYLES,
+  formatCurrencyBRL,
   type Shipment,
-} from '../api/mockData';
+} from '../domain/shipment.types';
+import {
+  useShipmentsQuery,
+  useDashboardAnalyticsQueries,
+  useUpdateShipmentStatusMutation,
+  exportShipmentsToCsv,
+} from '../hooks/useLogisticsQueries';
 import { DataTable, type DataTableFeatures } from './DataTable';
 import { KanbanBoard } from './KanbanBoard';
 import {
@@ -46,24 +50,7 @@ export function Dashboard() {
   const viewMode = (searchParams.get('view') || 'table') as 'table' | 'kanban';
 
   const [searchInput, setSearchInput] = useState(searchQuery);
-  const queryClient = useQueryClient();
-
-  const statusMutation = useMutation({
-    mutationFn: ({
-      shipmentId,
-      newStatus,
-    }: {
-      shipmentId: string;
-      newStatus: Shipment['status'];
-    }) => updateShipmentStatus(shipmentId, newStatus),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['shipments'] });
-      queryClient.invalidateQueries({ queryKey: ['dashboardStats'] });
-      queryClient.invalidateQueries({ queryKey: ['dashboardAnalytics'] });
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      queryClient.invalidateQueries({ queryKey: ['shipmentDetails'] });
-    },
-  });
+  const statusMutation = useUpdateShipmentStatusMutation();
 
   const sorting = useMemo<SortingState>(
     () =>
@@ -99,15 +86,7 @@ export function Dashboard() {
           const status = info.getValue();
           return (
             <span
-              className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm border uppercase tracking-wider ${
-                status === 'Entregue'
-                  ? 'bg-emerald-50 text-emerald-500 border-emerald-100'
-                  : status === 'Em Trânsito'
-                    ? 'bg-blue-50 text-blue-500 border-blue-100'
-                    : status === 'Cancelado'
-                      ? 'bg-rose-50 text-rose-500 border-rose-100'
-                      : 'bg-orange-50 text-orange-500 border-orange-100'
-              }`}
+              className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm border uppercase tracking-wider ${SHIPMENT_STATUS_BADGE_STYLES[status]}`}
             >
               {status}
             </span>
@@ -139,11 +118,7 @@ export function Dashboard() {
       }),
       columnHelper.accessor('value', {
         header: 'Valor',
-        cell: (info) =>
-          new Intl.NumberFormat('pt-BR', {
-            style: 'currency',
-            currency: 'BRL',
-          }).format(info.getValue()),
+        cell: (info) => formatCurrencyBRL(info.getValue()),
         meta: {
           align: 'right',
           cellClassName: 'px-5 py-3 text-right font-medium',
@@ -155,27 +130,16 @@ export function Dashboard() {
     []
   );
 
-  const { data, isLoading, isFetching } = useQuery({
-    queryKey: [
-      'shipments',
-      { page, pageSize, statusFilter, searchQuery, sortField, sortOrder },
-    ],
-    queryFn: () =>
-      fetchShipments({
-        page,
-        pageSize,
-        status: statusFilter,
-        search: searchQuery,
-        sortField,
-        sortOrder,
-      }),
-    placeholderData: (prev) => prev,
+  const { data, isLoading, isFetching } = useShipmentsQuery({
+    page,
+    pageSize,
+    status: statusFilter,
+    search: searchQuery,
+    sortField,
+    sortOrder,
   });
 
-  const { data: stats } = useQuery({
-    queryKey: ['dashboardStats'],
-    queryFn: fetchDashboardStats,
-  });
+  const { stats } = useDashboardAnalyticsQueries();
 
   const updateParams = useCallback(
     (newParams: Record<string, string>) => {
@@ -220,24 +184,7 @@ export function Dashboard() {
   };
 
   const handleExport = () => {
-    if (!data?.data) return;
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      'ID,Rastreio,Status,Origem,Destino,Valor\n' +
-      data.data
-        .map(
-          (e) =>
-            `${e.id},${e.trackingNumber},${e.status},"${e.origin}","${e.destination}",${e.value}`
-        )
-        .join('\n');
-
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', 'relatorio_logistica.csv');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    exportShipmentsToCsv(data?.data || []);
   };
 
   return (
