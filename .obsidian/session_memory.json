@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "projects": {
+    "b2b-dashboard": {
+      "project": "b2b-dashboard",
+      "context": "Dashboard B2B Analítico de Logística (NEXUS Logística) em React 19, TypeScript, Vite 8, Tailwind CSS v4, TanStack Query v5 e TanStack Virtual v3. Base de conhecimento RAG inicializada e documentada.",
+      "decisions": [
+        "Configurado MCP @inovan.do/obsidian-rag-tools com perfil full em .agents/mcp_config.json",
+        "Estruturada documentação modular do projeto em references/proj-b2b-dashboard/ (_project, status, architecture-and-state, components-and-ui, data-layer-and-api)",
+        "Definido useSearchParams como Single Source of Truth para filtros, busca com debounce (500ms), ordenação e paginação"
+      ],
+      "nextSteps": [
+        "Integrar fetchChartData (src/api/mockData.ts) com gráficos Recharts na visão principal do Dashboard",
+        "Implementar estado interativo de leitura/não-leitura no NotificationModal",
+        "Adicionar testes unitários e de integração para os fluxos de filtro e virtualização"
+      ],
+      "sessionNotes": "Setup inicial do Obsidian RAG concluído e validado.",
+      "updatedAt": "2026-10-17T09:57:00.000Z"
+    }
+  }
+}

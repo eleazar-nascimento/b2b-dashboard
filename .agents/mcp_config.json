@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "obsidian-rag": {
+      "command": "obsidian-rag-mcp",
+      "args": [],
+      "env": {
+        "OBSIDIAN_VAULT_PATH": "/Volumes/crucial-x9/ideias/b2b-dashboard",
+        "OBSIDIAN_MCP_PROFILE": "full"
+      }
+    }
+  }
+}
