@@ -73,21 +73,23 @@ export class SqliteShipmentsRepository implements IShipmentsRepository {
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
     const sortColumn = SORT_COLUMN_MAP[filter.sortField] ?? shipments.id;
 
-    const [countRow] = await this.database
+    const countRow = this.database
       .select({ count: sql<number>`count(*)` })
       .from(shipments)
-      .where(whereClause);
+      .where(whereClause)
+      .get();
 
     const totalCount = Number(countRow?.count ?? 0);
     const offset = (filter.page - 1) * filter.pageSize;
 
-    const rows = await this.database
+    const rows = this.database
       .select()
       .from(shipments)
       .where(whereClause)
       .orderBy(filter.sortOrder === 'desc' ? desc(sortColumn) : asc(sortColumn))
       .limit(filter.pageSize)
-      .offset(offset);
+      .offset(offset)
+      .all();
 
     return { rows, totalCount };
   }

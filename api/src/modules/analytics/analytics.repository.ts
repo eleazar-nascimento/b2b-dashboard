@@ -18,7 +18,7 @@ export class SqliteAnalyticsRepository implements IAnalyticsRepository {
   constructor(private readonly database: AppDatabase) {}
 
   async getGlobalStats(): Promise<GlobalStatsAggregate> {
-    const [row] = await this.database
+    const row = this.database
       .select({
         totalShipments: sql<number>`count(*)`,
         totalValue: sql<number>`coalesce(sum(${shipments.value}), 0)`,
@@ -27,7 +27,8 @@ export class SqliteAnalyticsRepository implements IAnalyticsRepository {
         pendingCount: sql<number>`coalesce(sum(case when ${shipments.status} = 'Pendente' then 1 else 0 end), 0)`,
         canceledCount: sql<number>`coalesce(sum(case when ${shipments.status} = 'Cancelado' then 1 else 0 end), 0)`,
       })
-      .from(shipments);
+      .from(shipments)
+      .get();
 
     return {
       totalShipments: Number(row?.totalShipments ?? 0),
@@ -47,7 +48,8 @@ export class SqliteAnalyticsRepository implements IAnalyticsRepository {
         totalValue: sql<number>`round(coalesce(sum(${shipments.value}), 0))`,
       })
       .from(shipments)
-      .groupBy(shipments.status);
+      .groupBy(shipments.status)
+      .all();
   }
 
   async getOriginPerformance(): Promise<OriginHubPerformanceRow[]> {
@@ -60,7 +62,8 @@ export class SqliteAnalyticsRepository implements IAnalyticsRepository {
         totalValue: sql<number>`round(coalesce(sum(${shipments.value}), 0))`,
       })
       .from(shipments)
-      .groupBy(shipments.origin);
+      .groupBy(shipments.origin)
+      .all();
   }
 
   async getDestinationPerformance(): Promise<DestinationHubPerformanceRow[]> {
@@ -71,7 +74,8 @@ export class SqliteAnalyticsRepository implements IAnalyticsRepository {
         totalValue: sql<number>`round(coalesce(sum(${shipments.value}), 0))`,
       })
       .from(shipments)
-      .groupBy(shipments.destination);
+      .groupBy(shipments.destination)
+      .all();
   }
 
   async getDailyAggregates(): Promise<DateWindowRow[]> {
@@ -85,6 +89,7 @@ export class SqliteAnalyticsRepository implements IAnalyticsRepository {
       })
       .from(shipments)
       .groupBy(shipments.date)
-      .orderBy(asc(shipments.date));
+      .orderBy(asc(shipments.date))
+      .all();
   }
 }

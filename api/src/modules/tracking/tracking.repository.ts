@@ -36,6 +36,7 @@ export class SqliteTrackingRepository implements ITrackingRepository {
       .select()
       .from(shipmentEvents)
       .where(eq(shipmentEvents.shipmentId, shipmentId))
-      .orderBy(asc(shipmentEvents.id));
+      .orderBy(asc(shipmentEvents.id))
+      .all();
   }
 }

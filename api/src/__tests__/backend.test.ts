@@ -18,8 +18,8 @@ import {
 
 function createInMemoryTestDatabase() {
   const sqlite = new Database(':memory:');
-  sqlite.exec('PRAGMA foreign_keys = ON;');
-  sqlite.exec(`
+  sqlite.run('PRAGMA foreign_keys = ON;');
+  sqlite.run(`
     CREATE TABLE shipments (
       id TEXT PRIMARY KEY NOT NULL,
       tracking_number TEXT NOT NULL,
@@ -129,11 +129,11 @@ describe('NEXUS Logistics Backend (SOLID Services & SQLite Repositories)', () =>
       new SqliteTrackingRepository(testDb)
     );
 
-    await expect(
+    expect(
       shipmentsService.listShipments({ page: 0, pageSize: 50 })
     ).rejects.toBeInstanceOf(InvalidPaginationError);
 
-    await expect(
+    expect(
       trackingService.getShipmentDetails('SHP-999999')
     ).rejects.toBeInstanceOf(EntityNotFoundError);
 

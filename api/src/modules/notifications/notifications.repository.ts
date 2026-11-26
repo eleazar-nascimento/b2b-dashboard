@@ -15,7 +15,8 @@ export class SqliteNotificationsRepository implements INotificationsRepository {
       .select()
       .from(notifications)
       .orderBy(desc(notifications.id))
-      .limit(30);
+      .limit(30)
+      .all();
   }
 
   async markAsRead(id: number): Promise<NotificationEntity | null> {

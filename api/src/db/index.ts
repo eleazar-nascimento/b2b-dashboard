@@ -7,9 +7,9 @@ const SQLITE_DB_PATH = process.env.SQLITE_DB_PATH || 'nexus_logistics.sqlite';
 export type AppDatabase = BunSQLiteDatabase<typeof schema>;
 
 function initializeSqliteSchema(sqliteDb: Database): void {
-  sqliteDb.exec('PRAGMA journal_mode = WAL;');
-  sqliteDb.exec('PRAGMA foreign_keys = ON;');
-  sqliteDb.exec(`
+  sqliteDb.run('PRAGMA journal_mode = WAL;');
+  sqliteDb.run('PRAGMA foreign_keys = ON;');
+  sqliteDb.run(`
     CREATE TABLE IF NOT EXISTS shipments (
       id TEXT PRIMARY KEY NOT NULL,
       tracking_number TEXT NOT NULL,

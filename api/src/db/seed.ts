@@ -164,9 +164,10 @@ function buildSeedNotifications(
 export async function ensureSqliteSeeded(
   database: AppDatabase = db
 ): Promise<void> {
-  const [existing] = await database
+  const existing = database
     .select({ count: sql<number>`count(*)` })
-    .from(shipments);
+    .from(shipments)
+    .get();
 
   if (Number(existing?.count ?? 0) > 0) {
     return;
